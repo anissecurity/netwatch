@@ -19,7 +19,7 @@ Server-room photo: [Unsplash](https://images.unsplash.com/photo-1558494949-ef010
 ## How it works
 
 1. **Set the boundary.** `netwatch init` creates a local `netwatch.json`. Add only the exact RFC1918 CIDR you own or administer; NetWatch rejects public ranges, unlisted subnets, and networks larger than 256 addresses.
-2. **Choose and confirm.** If one network is configured, the CLI selects it; if there are several, it offers a numbered menu. It then asks you to type `SCAN`. You can instead pass `--network` and `--confirm-authorized` for an explicit, non-interactive run. The web dashboard lists only configured CIDRs and requires consent in its checkbox.
+2. **Choose and confirm.** If one network is configured, the CLI selects it; if there are several, it offers a numbered menu. It then asks you to type `SCAN` (case-insensitive). You can instead pass `--network` and `--confirm-authorized` for an explicit, non-interactive run. The web dashboard lists only configured CIDRs and requires consent in its checkbox.
 3. **Run bounded checks.** All three interfaces call the same scanner. It makes rate-limited TCP connection attempts to six fixed common ports, with a short timeout. It does not inspect service banners, send exploit payloads, or scan beyond the chosen range.
 4. **Review the report.** CLI and TUI scans save `reports/latest.json` and `reports/latest.csv`; the dashboard writes both reports and displays responding hosts in a pointer-rotatable 3D map. The map uses only the local scan report and shows at most 12 host labels; it is not a continuous live monitor. The server binds to `127.0.0.1`, not your LAN or the public internet.
 5. **Analyze a capture separately.** `netwatch pcap` reads an offline classic Ethernet PCAP and reports header metadata only. It never captures live traffic or decodes packet contents.
@@ -62,17 +62,25 @@ You can also run the CLI from the repository directory with `python -m netwatch.
 
 ### CLI
 
+Check your installation and configuration without sending any network traffic:
+
+```bash
+netwatch doctor
+```
+
+Then start an interactive, allow-listed scan:
+
 ```bash
 netwatch scan
 ```
 
-With one configured scope, NetWatch shows the CIDR and prompts you to type `SCAN`. With multiple scopes, it first asks you to choose one. For automation, specify both options:
+With one configured scope, NetWatch shows the CIDR and prompts you to type `SCAN`. With multiple scopes, it first asks you to choose one. The confirmation accepts any capitalization. For automation, specify both options:
 
 ```bash
 netwatch scan --network 192.168.10.0/24 --confirm-authorized
 ```
 
-`--network` must be a network address such as `192.168.100.0/24`, not your device address `192.168.100.2/24`. The latter is a host address and is intentionally rejected as non-canonical. A typical scan checks at most 256 addresses and may take a few minutes due to its fixed rate limit.
+`--network` must be a network address such as `192.168.100.0/24`, not your device address `192.168.100.2/24`. The latter is a host address and is intentionally rejected as non-canonical. `127.0.0.1` is loopback and is not an allowed scan scope. A typical scan checks at most 256 addresses and may take a few minutes due to its fixed rate limit.
 
 The fixed TCP checks are SSH (22), DNS over TCP (53), HTTP (80), HTTPS (443), SMB (445), and RDP (3389). The connection timeout and probe rate are intentionally conservative and not user-configurable. Reports are written to `reports/latest.json` and `reports/latest.csv`.
 

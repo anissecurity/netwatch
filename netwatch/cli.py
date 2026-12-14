@@ -29,6 +29,7 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("init", help="create an empty local allowlist configuration")
+    commands.add_parser("doctor", help="validate local configuration without scanning")
 
     scan = commands.add_parser("scan", help="check common TCP ports on an authorized private subnet")
     scan.add_argument("--network", help="an allow-listed private IPv4 CIDR; omit to choose from your allowlist")
@@ -79,9 +80,21 @@ def _confirm_scan(network: str) -> bool:
         answer = input("Type SCAN to continue: ")
     except EOFError as exc:
         raise ScopeError("Scan confirmation was not received.") from exc
-    if answer != "SCAN":
-        raise ScopeError("Scan cancelled; confirmation must be exactly SCAN.")
+    if answer.strip().upper() != "SCAN":
+        raise ScopeError("Scan cancelled; enter SCAN to confirm authorization.")
     return True
+
+
+def _doctor(config_path: Path) -> None:
+    allowlist = load_allowlist(config_path)
+    print(f"NetWatch {__version__}")
+    print(f"Configuration: {config_path.resolve()}")
+    print("Configuration syntax and private-scope checks passed.")
+    if allowlist:
+        print("Authorized scopes: " + ", ".join(str(network) for network in allowlist))
+    else:
+        print("No authorized scopes configured; add a private CIDR you own or administer.")
+    print("No network traffic was sent.")
 
 
 def _init_config(config_path: Path) -> None:
@@ -132,6 +145,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "init":
             _init_config(args.config)
+        elif args.command == "doctor":
+            _doctor(args.config)
         elif args.command == "pcap":
             print(json.dumps(analyze_pcap(args.file), indent=2))
         elif args.command == "serve":

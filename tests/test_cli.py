@@ -26,12 +26,19 @@ class InteractiveScanTests(unittest.TestCase):
             with self.assertRaisesRegex(ScopeError, "--network"):
                 _choose_network(self.allowlist)
 
-    def test_confirmation_must_match_exactly(self) -> None:
+    def test_confirmation_accepts_case_and_surrounding_whitespace(self) -> None:
         with patch("netwatch.cli.sys.stdin") as stdin, patch(
-            "builtins.input", return_value="scan"
+            "builtins.input", return_value=" scan "
         ):
             stdin.isatty.return_value = True
-            with self.assertRaisesRegex(ScopeError, "exactly SCAN"):
+            self.assertTrue(_confirm_scan("192.168.10.0/24"))
+
+    def test_confirmation_still_rejects_non_confirmation(self) -> None:
+        with patch("netwatch.cli.sys.stdin") as stdin, patch(
+            "builtins.input", return_value="yes"
+        ):
+            stdin.isatty.return_value = True
+            with self.assertRaisesRegex(ScopeError, "enter SCAN"):
                 _confirm_scan("192.168.10.0/24")
 
 
