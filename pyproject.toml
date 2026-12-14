@@ -20,4 +20,4 @@ netwatch = "netwatch.cli:main"
 include = ["netwatch*"]
 
 [tool.setuptools.package-data]
-netwatch = ["web/*.html", "web/*.css", "web/*.js"]
+netwatch = ["web/*.html", "web/*.css", "web/*.js", "web/*.jpg"]

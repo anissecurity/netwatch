@@ -2,7 +2,9 @@
 
 **AnisSecurity NetWatch** is a defensive inventory tool for a private home or lab network. It provides a command-line interface, a terminal UI, a loopback-only web dashboard, and offline PCAP metadata summaries.
 
-![AnisSecurity NetWatch private network illustration](assets/network-map.svg)
+![AnisSecurity NetWatch: a server-room photo with a private network overlay and CLI, TUI, local web, and offline PCAP labels](assets/netwatch-hero.jpg)
+
+Server-room photo: [Unsplash](https://images.unsplash.com/photo-1558494949-ef010cbdcc31); original NetWatch overlay by AnisSecurity. See [`assets/IMAGE-CREDITS.md`](assets/IMAGE-CREDITS.md).
 
 > **Scope by design:** NetWatch only accepts an explicitly configured RFC1918 IPv4 subnet of at most 256 addresses. It checks six fixed TCP ports at a limited rate. It does not scan public IPs, run UDP probes, grab banners, exploit services, hide activity, or capture live traffic.
 
@@ -13,6 +15,18 @@
 - **Local web dashboard:** review configured scope and start a scan from `127.0.0.1` only.
 - **Offline PCAP metadata:** summarize Ethernet IPv4/IPv6 endpoints, protocols, ports, packet counts, and byte counts. Packet payloads are never decoded, displayed, or saved.
 - **No runtime dependencies:** Python 3.11+ standard library only.
+
+## How it works
+
+1. **Set the boundary.** `netwatch init` creates a local `netwatch.json`. Add only the exact RFC1918 CIDR you own or administer; NetWatch rejects public ranges, unlisted subnets, and networks larger than 256 addresses.
+2. **Choose an interface.** CLI and TUI scans require both a matching CIDR and `--confirm-authorized`. The web dashboard lists only configured CIDRs and requires the same consent in its checkbox.
+3. **Run bounded checks.** All three interfaces call the same scanner. It makes rate-limited TCP connection attempts to six fixed common ports, with a short timeout. It does not inspect service banners, send exploit payloads, or scan beyond the chosen range.
+4. **Review the report.** The CLI and TUI save `reports/latest.json`; the local dashboard displays the latest scan and writes the same report. It binds to `127.0.0.1`, not your LAN or the public internet.
+5. **Analyze a capture separately.** `netwatch pcap` reads an offline classic Ethernet PCAP and reports header metadata only. It never captures live traffic or decodes packet contents.
+
+The web graphic below is illustrative—not a live topology or scan result:
+
+![Illustration of a router and private lab hosts](assets/network-map.svg)
 
 ## Install
 

@@ -20,18 +20,27 @@
       </header>
 
       <section class="hero">
-        <p class="eyebrow">KNOW YOUR LAB</p>
-        <h1>See your network.<br><em>Stay in control.</em></h1>
-        <p class="lead">A careful, consent-first inventory for private networks you own or administer.</p>
-        <div class="visual" role="img" aria-label="Illustration of a private network with a router and three connected devices">
-          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-          <div class="node router"><span>ROUTER</span><b>⌁</b></div>
-          <div class="node device device-one"><b>01</b><span>HOST</span></div>
-          <div class="node device device-two"><b>02</b><span>HOST</span></div>
-          <div class="node device device-three"><b>03</b><span>HOST</span></div>
-          <div class="connector connector-one"></div><div class="connector connector-two"></div><div class="connector connector-three"></div>
-          <span class="visual-label">AUTHORIZED PRIVATE SCOPE</span>
+        <div class="hero-copy">
+          <p class="eyebrow">KNOW YOUR LAB</p>
+          <h1>See your network.<br><em>Stay in control.</em></h1>
+          <p class="lead">A careful, consent-first inventory for private networks you own or administer.</p>
         </div>
+        <figure class="visual">
+          <img class="visual-photo" src="/hero.jpg" alt="Server racks representing a private network lab." fetchpriority="high">
+          <div class="visual-shade" aria-hidden="true"></div>
+          <span class="visual-chip">ANISSECURITY · PRIVATE LAB</span>
+          <svg class="network-overlay" viewBox="0 0 520 340" aria-hidden="true">
+            <path d="M275 88 365 136 440 78M365 136 414 247 475 212M275 88 248 240 365 286 414 247"/>
+            <circle cx="275" cy="88" r="8"/><circle cx="365" cy="136" r="8"/><circle cx="440" cy="78" r="8"/>
+            <circle cx="414" cy="247" r="8"/><circle cx="475" cy="212" r="8"/><circle cx="365" cy="286" r="8"/>
+            <circle class="scan-pulse" cx="365" cy="136" r="18"/>
+          </svg>
+          <div class="visual-scope">
+            <span>EXAMPLE PRIVATE SCOPE</span>
+            <strong>192.168.x.0/24</strong>
+            <small>Illustration only · not live scan data</small>
+          </div>
+        </figure>
       </section>
 
       <section class="panel" aria-labelledby="scan-title">
