@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">AnisSecurity NetWatch private network inventory</title>
+  <desc id="desc">A router connects to three private hosts through a protected, authorized network scope.</desc>
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#25351b"/><stop offset="1" stop-color="#080d0f"/></radialGradient>
+    <linearGradient id="link" x1="0" x2="1"><stop stop-color="#7eaa35" stop-opacity=".1"/><stop offset=".5" stop-color="#c7ff50" stop-opacity=".9"/><stop offset="1" stop-color="#7eaa35" stop-opacity=".1"/></linearGradient>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <rect width="1200" height="420" rx="32" fill="#070b0d"/>
+  <ellipse cx="615" cy="210" rx="430" ry="180" fill="url(#glow)"/>
+  <g fill="none" stroke="#c7ff50" stroke-opacity=".14">
+    <ellipse cx="605" cy="210" rx="305" ry="150"/>
+    <ellipse cx="605" cy="210" rx="235" ry="112" stroke-dasharray="5 9"/>
+  </g>
+  <g stroke="url(#link)" stroke-width="2">
+    <path d="M605 177V93"/>
+    <path d="M573 223 420 300"/>
+    <path d="M637 223 790 300"/>
+  </g>
+  <g fill="#c7ff50" opacity=".18" filter="url(#shadow)">
+    <circle cx="605" cy="205" r="52"/><circle cx="605" cy="84" r="38"/><circle cx="404" cy="308" r="38"/><circle cx="806" cy="308" r="38"/>
+  </g>
+  <g fill="#10191a" stroke="#c7ff50">
+    <rect x="548" y="152" width="114" height="112" rx="25" stroke-width="2"/>
+    <rect x="570" y="49" width="70" height="70" rx="20"/>
+    <rect x="369" y="273" width="70" height="70" rx="20"/>
+    <rect x="771" y="273" width="70" height="70" rx="20"/>
+  </g>
+  <g fill="#f3f6eb" font-family="Inter,Arial,sans-serif" text-anchor="middle">
+    <text x="605" y="209" font-size="15" font-weight="800" letter-spacing="2">AUTHORIZED</text>
+    <text x="605" y="238" font-size="14" fill="#c7ff50" font-weight="700">PRIVATE SCOPE</text>
+    <text x="605" y="91" font-size="13" font-weight="800">ROUTER</text>
+    <text x="404" y="315" font-size="13" font-weight="800">HOST 01</text>
+    <text x="806" y="315" font-size="13" font-weight="800">HOST 02</text>
+  </g>
+  <text x="48" y="365" fill="#a5b1a6" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="3">ANISSECURITY / NETWATCH</text>
+  <text x="1152" y="365" fill="#c7ff50" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" text-anchor="end" letter-spacing="2">PRIVATE LAB INVENTORY</text>
+</svg>

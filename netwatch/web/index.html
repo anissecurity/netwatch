@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#070b0d">
+    <meta name="description" content="Private network inventory dashboard by AnisSecurity NetWatch.">
+    <title>NetWatch | AnisSecurity</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="NetWatch home">
+          <span class="brand-mark" aria-hidden="true">N</span>
+          <span><strong>ANISSECURITY</strong><small>DEFENSIVE NETWORK INVENTORY</small></span>
+        </a>
+        <span class="local-badge"><i></i> LOCAL ONLY</span>
+      </header>
+
+      <section class="hero">
+        <p class="eyebrow">KNOW YOUR LAB</p>
+        <h1>See your network.<br><em>Stay in control.</em></h1>
+        <p class="lead">A careful, consent-first inventory for private networks you own or administer.</p>
+        <div class="visual" role="img" aria-label="Illustration of a private network with a router and three connected devices">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="node router"><span>ROUTER</span><b>⌁</b></div>
+          <div class="node device device-one"><b>01</b><span>HOST</span></div>
+          <div class="node device device-two"><b>02</b><span>HOST</span></div>
+          <div class="node device device-three"><b>03</b><span>HOST</span></div>
+          <div class="connector connector-one"></div><div class="connector connector-two"></div><div class="connector connector-three"></div>
+          <span class="visual-label">AUTHORIZED PRIVATE SCOPE</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="scan-title">
+        <div class="panel-heading">
+          <div><p class="eyebrow">SAFE SCAN</p><h2 id="scan-title">Private subnet inventory</h2></div>
+          <span class="scope-limit">MAX /24 · 10 probes/sec</span>
+        </div>
+        <label for="network">Configured network</label>
+        <select id="network" disabled><option>Loading authorized scopes…</option></select>
+        <label class="consent"><input id="authorized" type="checkbox"><span>I own or administer this network and am authorized to scan it.</span></label>
+        <button id="scan" type="button" disabled>Start safe scan <span aria-hidden="true">→</span></button>
+        <p id="status" class="status" role="status" aria-live="polite">No scan runs until you confirm authorization.</p>
+      </section>
+
+      <section class="panel results" aria-labelledby="results-title">
+        <div class="panel-heading"><div><p class="eyebrow">LATEST REPORT</p><h2 id="results-title">Inventory results</h2></div><span id="summary" class="summary">No report yet</span></div>
+        <div id="results-body" class="empty">Run a scan to see hosts responding on the six checked TCP ports.</div>
+      </section>
+
+      <footer>
+        <p>TCP connect checks only · no UDP, banners, payload capture, or public targets.</p>
+        <p>Packet mode is offline PCAP metadata analysis only.</p>
+      </footer>
+    </main>
+  </body>
+</html>
