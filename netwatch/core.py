@@ -2,13 +2,14 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+import csv
 import ipaddress
 import json
 from pathlib import Path
 import socket
 import threading
 import time
-from typing import Any
+from typing import Any, Callable
 
 
 COMMON_TCP_PORTS = {
@@ -128,6 +129,7 @@ def scan_authorized_network(
     allowlist: list[ipaddress.IPv4Network],
     *,
     confirmed: bool,
+    progress: Callable[[int, int], None] | None = None,
 ) -> dict[str, Any]:
     network = authorize_scope(requested_cidr, allowlist, confirmed=confirmed)
     started = time.monotonic()
@@ -135,7 +137,11 @@ def scan_authorized_network(
     addresses = list(network.hosts())
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         futures = {executor.submit(_probe_host, address, limiter): address for address in addresses}
-        hosts = [future.result() for future in as_completed(futures)]
+        hosts = []
+        for completed, future in enumerate(as_completed(futures), start=1):
+            hosts.append(future.result())
+            if progress is not None:
+                progress(completed, len(addresses))
     hosts.sort(key=lambda host: ipaddress.ip_address(host["address"]))
     responsive = [host for host in hosts if host["open_ports"]]
     return {
@@ -156,4 +162,32 @@ def save_report(report: dict[str, Any], output_path: Path) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     temporary_path = output_path.with_suffix(output_path.suffix + ".tmp")
     temporary_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    temporary_path.replace(output_path)
+
+
+def save_csv_report(report: dict[str, Any], output_path: Path) -> None:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = output_path.with_suffix(output_path.suffix + ".tmp")
+    checked_ports = "; ".join(
+        f"{item['port']}/{item['service']}" for item in report["ports_checked"]
+    )
+    with temporary_path.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(
+            file,
+            fieldnames=("network", "created_at", "address", "status", "checked_ports", "open_ports"),
+        )
+        writer.writeheader()
+        for host in report["hosts"]:
+            writer.writerow(
+                {
+                    "network": report["network"],
+                    "created_at": report["created_at"],
+                    "address": host["address"],
+                    "status": host["status"],
+                    "checked_ports": checked_ports,
+                    "open_ports": "; ".join(
+                        f"{item['port']}/{item['service']}" for item in host["open_ports"]
+                    ),
+                }
+            )
     temporary_path.replace(output_path)

@@ -7,7 +7,14 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from .core import ConfigError, ScopeError, load_allowlist, save_report, scan_authorized_network
+from .core import (
+    ConfigError,
+    ScopeError,
+    load_allowlist,
+    save_csv_report,
+    save_report,
+    scan_authorized_network,
+)
 
 
 class _DashboardServer(ThreadingHTTPServer):
@@ -89,6 +96,7 @@ def serve(config_path: Path, port: int = 8765) -> None:
                 )
                 latest_report = report
                 save_report(report, Path("reports/latest.json"))
+                save_csv_report(report, Path("reports/latest.csv"))
                 self._json(200, {"report": report})
             except (ValueError, json.JSONDecodeError, ScopeError, ConfigError) as exc:
                 self._json(400, {"error": str(exc)})

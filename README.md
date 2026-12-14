@@ -10,18 +10,18 @@ Server-room photo: [Unsplash](https://images.unsplash.com/photo-1558494949-ef010
 
 ## Features
 
-- **CLI:** run a consent-confirmed inventory and save a JSON report.
-- **TUI:** view the same safe scan in a keyboard-driven terminal screen.
-- **Local web dashboard:** review configured scope and start a scan from `127.0.0.1` only.
+- **CLI:** choose an allow-listed network interactively, see scan progress, and save JSON and CSV reports.
+- **TUI:** view the same safe scan with a live progress bar and keyboard-driven results screen.
+- **Local web dashboard:** review configured scope, start a scan from `127.0.0.1` only, and explore responding hosts in an interactive 3D view.
 - **Offline PCAP metadata:** summarize Ethernet IPv4/IPv6 endpoints, protocols, ports, packet counts, and byte counts. Packet payloads are never decoded, displayed, or saved.
 - **No runtime dependencies:** Python 3.11+ standard library only.
 
 ## How it works
 
 1. **Set the boundary.** `netwatch init` creates a local `netwatch.json`. Add only the exact RFC1918 CIDR you own or administer; NetWatch rejects public ranges, unlisted subnets, and networks larger than 256 addresses.
-2. **Choose an interface.** CLI and TUI scans require both a matching CIDR and `--confirm-authorized`. The web dashboard lists only configured CIDRs and requires the same consent in its checkbox.
+2. **Choose and confirm.** If one network is configured, the CLI selects it; if there are several, it offers a numbered menu. It then asks you to type `SCAN`. You can instead pass `--network` and `--confirm-authorized` for an explicit, non-interactive run. The web dashboard lists only configured CIDRs and requires consent in its checkbox.
 3. **Run bounded checks.** All three interfaces call the same scanner. It makes rate-limited TCP connection attempts to six fixed common ports, with a short timeout. It does not inspect service banners, send exploit payloads, or scan beyond the chosen range.
-4. **Review the report.** The CLI and TUI save `reports/latest.json`; the local dashboard displays the latest scan and writes the same report. It binds to `127.0.0.1`, not your LAN or the public internet.
+4. **Review the report.** CLI and TUI scans save `reports/latest.json` and `reports/latest.csv`; the dashboard writes both reports and displays responding hosts in a pointer-rotatable 3D map. The map uses only the local scan report and shows at most 12 host labels; it is not a continuous live monitor. The server binds to `127.0.0.1`, not your LAN or the public internet.
 5. **Analyze a capture separately.** `netwatch pcap` reads an offline classic Ethernet PCAP and reports header metadata only. It never captures live traffic or decodes packet contents.
 
 The web graphic below is illustrative—not a live topology or scan result:
@@ -49,23 +49,40 @@ Edit `netwatch.json` and add only a private CIDR you own or administer. Example 
 
 Use the actual private subnet for your authorized lab; the example address may not match your network. NetWatch refuses public ranges, unlisted subnets, non-canonical CIDRs, and scopes larger than `/24`.
 
+If your shell reports `netwatch: command not found`, activate the virtual environment from the repository directory and install the project there:
+
+```bash
+source .venv/bin/activate
+python -m pip install -e .
+```
+
+You can also run the CLI from the repository directory with `python -m netwatch.cli scan`.
+
 ## Use the tools
 
 ### CLI
 
 ```bash
+netwatch scan
+```
+
+With one configured scope, NetWatch shows the CIDR and prompts you to type `SCAN`. With multiple scopes, it first asks you to choose one. For automation, specify both options:
+
+```bash
 netwatch scan --network 192.168.10.0/24 --confirm-authorized
 ```
 
-The fixed TCP checks are SSH (22), DNS over TCP (53), HTTP (80), HTTPS (443), SMB (445), and RDP (3389). The connection timeout and probe rate are intentionally conservative and not user-configurable. The JSON report is written to `reports/latest.json`.
+`--network` must be a network address such as `192.168.100.0/24`, not your device address `192.168.100.2/24`. The latter is a host address and is intentionally rejected as non-canonical. A typical scan checks at most 256 addresses and may take a few minutes due to its fixed rate limit.
+
+The fixed TCP checks are SSH (22), DNS over TCP (53), HTTP (80), HTTPS (443), SMB (445), and RDP (3389). The connection timeout and probe rate are intentionally conservative and not user-configurable. Reports are written to `reports/latest.json` and `reports/latest.csv`.
 
 ### TUI
 
 ```bash
-netwatch tui --network 192.168.10.0/24 --confirm-authorized
+netwatch tui
 ```
 
-Use it in a real terminal. The TUI shows responsive hosts and checked ports; the JSON report is saved to the same local report path.
+Use it in a real terminal. It follows the same scope selection and confirmation flow as the CLI, shows scan progress and responsive hosts, and saves JSON and CSV reports under `reports/`.
 
 ### Web dashboard
 
@@ -93,7 +110,7 @@ Tests use synthetic offline inputs and do not scan a network.
 
 ## Safety and privacy
 
-Only run scans on private systems and networks you own or have explicit permission to administer. A `/24` cap, exact local allowlist, explicit confirmation flag, fixed common-port list, short connect timeout, and shared rate limiter constrain active checks. No target is scanned automatically on install or dashboard startup.
+Only run scans on private systems and networks you own or have explicit permission to administer. A `/24` cap, exact local allowlist, explicit typed or checkbox confirmation, fixed common-port list, short connect timeout, and shared rate limiter constrain active checks. NetWatch does not provide an all-port scanner, service-version detection, or unrestricted Nmap replacement. No target is scanned automatically on install or dashboard startup.
 
 PCAP analysis is local and offline. Only header-derived metadata is retained in the report. Capture files are ignored by Git via `.gitignore`; do not commit private captures or reports.
 

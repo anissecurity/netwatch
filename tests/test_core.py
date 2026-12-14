@@ -1,3 +1,4 @@
+import csv
 import ipaddress
 import json
 from pathlib import Path
@@ -10,6 +11,7 @@ from netwatch.core import (
     ScopeError,
     authorize_scope,
     load_allowlist,
+    save_csv_report,
     save_report,
     scan_authorized_network,
 )
@@ -57,7 +59,29 @@ class ScopeTests(unittest.TestCase):
             save_report({"network": "192.168.10.0/24"}, path)
             self.assertEqual(json.loads(path.read_text()), {"network": "192.168.10.0/24"})
 
+    def test_csv_report_includes_open_port_details(self) -> None:
+        report = {
+            "network": "192.168.10.0/24",
+            "created_at": "2026-01-01T00:00:00+00:00",
+            "ports_checked": [{"port": 443, "service": "HTTPS"}],
+            "hosts": [{
+                "address": "192.168.10.2",
+                "status": "responded",
+                "open_ports": [{"port": 443, "service": "HTTPS"}],
+            }],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "reports" / "latest.csv"
+            save_csv_report(report, path)
+            with path.open(encoding="utf-8", newline="") as file:
+                row = next(csv.DictReader(file))
+            self.assertEqual(row["address"], "192.168.10.2")
+            self.assertEqual(row["checked_ports"], "443/HTTPS")
+            self.assertEqual(row["open_ports"], "443/HTTPS")
+
     def test_scan_uses_only_hosts_in_the_confirmed_subnet(self) -> None:
+        progress = []
+
         def fake_probe(address, limiter):
             return {
                 "address": str(address),
@@ -70,10 +94,12 @@ class ScopeTests(unittest.TestCase):
                 "192.168.10.0/30",
                 self.allowed,
                 confirmed=True,
+                progress=lambda completed, total: progress.append((completed, total)),
             )
         self.assertEqual(report["addresses_checked"], 2)
         self.assertEqual(report["responsive_hosts"], 2)
         self.assertEqual([host["address"] for host in report["hosts"]], ["192.168.10.1", "192.168.10.2"])
+        self.assertEqual(sorted(progress), [(1, 2), (2, 2)])
 
 
 if __name__ == "__main__":

@@ -57,12 +57,27 @@
 
       <section class="panel results" aria-labelledby="results-title">
         <div class="panel-heading"><div><p class="eyebrow">LATEST REPORT</p><h2 id="results-title">Inventory results</h2></div><span id="summary" class="summary">No report yet</span></div>
+        <section id="network-map" class="network-map" aria-labelledby="network-map-title" hidden>
+          <div class="network-map-heading">
+            <div><p class="eyebrow">INTERACTIVE VIEW</p><h3 id="network-map-title">3D host map</h3></div>
+            <span id="network-map-summary" class="summary"></span>
+          </div>
+          <div id="network-stage" class="network-stage">
+            <div id="network-plane" class="network-plane" aria-hidden="true">
+              <span class="network-ring ring-one"></span>
+              <span class="network-ring ring-two"></span>
+              <span class="network-center">PRIVATE<br>LAB</span>
+            </div>
+          </div>
+          <p class="map-hint">Move your pointer to rotate · all displayed hosts are from this local report</p>
+        </section>
         <div id="results-body" class="empty">Run a scan to see hosts responding on the six checked TCP ports.</div>
       </section>
 
       <footer>
         <p>TCP connect checks only · no UDP, banners, payload capture, or public targets.</p>
         <p>Packet mode is offline PCAP metadata analysis only.</p>
+        <p>© 2026 AnisSecurity</p>
       </footer>
     </main>
   </body>
